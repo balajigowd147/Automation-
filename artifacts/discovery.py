@@ -4,6 +4,7 @@ from pathlib import Path
 from watchdog.events import FileSystemEventHandler
 from watchdog.observers import Observer
 
+from artifacts.file_reader import read_file
 from artifacts.registry import ArtifactRegistry
 
 DEFAULT_EXTENSIONS = {
@@ -103,10 +104,15 @@ def initial_scan(
             artifact_type = guess_artifact_type(
                 path.name
             )
+            try:
+                snippet = read_file(path, max_chars=1000)
+            except Exception:  # noqa: BLE001
+                snippet = None
 
             registry.register(
                 str(path),
                 artifact_type=artifact_type,
+                content_snippet=snippet,
             )
 
             count += 1
@@ -245,11 +251,16 @@ class RegistryEventHandler(FileSystemEventHandler):
         artifact_type = guess_artifact_type(
             path.name
         )
+        try:
+            snippet = read_file(path, max_chars=1000)
+        except Exception:  # noqa: BLE001
+            snippet = None
 
         artifact_id = self.registry.register(
             path,
             artifact_type=artifact_type,
             source="discovered",
+            content_snippet=snippet,
         )
 
         if artifact_id:
@@ -282,11 +293,16 @@ class RegistryEventHandler(FileSystemEventHandler):
             if row
             else guess_artifact_type(path.name)
         )
+        try:
+            snippet = read_file(path, max_chars=1000)
+        except Exception:  # noqa: BLE001
+            snippet = None
 
         artifact_id = self.registry.register(
             path,
             artifact_type=artifact_type,
             source="discovered",
+            content_snippet=snippet,
         )
 
         if artifact_id:
@@ -367,11 +383,16 @@ class RegistryEventHandler(FileSystemEventHandler):
             artifact_type = guess_artifact_type(
                 new_path.name
             )
+            try:
+                snippet = read_file(new_path, max_chars=1000)
+            except Exception:  # noqa: BLE001
+                snippet = None
 
             artifact_id = self.registry.register(
                 new_path,
                 artifact_type=artifact_type,
                 source="discovered",
+                content_snippet=snippet,
             )
 
             print(

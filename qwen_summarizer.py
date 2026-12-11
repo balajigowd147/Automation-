@@ -1,42 +1,11 @@
-import requests
-
-QWEN_MODEL = "qwen3:latest"
-OLLAMA_URL = "http://localhost:11434/api/chat"
+from llm.client import ask_llm
 
 CHUNK_SIZE = 5000
 
-
-def ask_qwen(prompt):
-
-    response = requests.post(
-        OLLAMA_URL,
-        json={
-            "model": QWEN_MODEL,
-            "messages": [
-                {
-                    "role": "user",
-                    "content": prompt,
-                }
-            ],
-            "stream": False,
-        },
-        timeout=120,
-    )
-
-    if response.status_code != 200:
-        print("\n========== OLLAMA ERROR ==========")
-        print("Status:", response.status_code)
-        print("Response:", response.text)
-        print("==================================\n")
-
-    response.raise_for_status()
-
-    data = response.json()
-
-    return data["message"]["content"]
+ask_qwen = ask_llm
 
 
-def summarize_text(text):
+def summarize_text(text: str) -> str:
     """
     Summarize a relatively small piece of study material.
     """
@@ -60,7 +29,7 @@ Study material:
     return ask_qwen(prompt)
 
 
-def split_text(text, chunk_size=CHUNK_SIZE):
+def split_text(text: str, chunk_size: int = CHUNK_SIZE) -> list[str]:
     """
     Split a large document into manageable chunks.
 
@@ -100,7 +69,7 @@ def split_text(text, chunk_size=CHUNK_SIZE):
     return chunks
 
 
-def summarize_document(text):
+def summarize_document(text: str) -> str:
     """
     Summarize a large document using hierarchical summarization.
 
