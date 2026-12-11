@@ -1,0 +1,17 @@
+.git
+__pycache__
+.venv
+scripts_archive
+data
+outputs
+playwright_profile
+credentials.json
+token.json
+.env
+.pytest_cache
+.mypy_cache
+.ruff_cache
+*.pyc
+*.pyo
+*.pyd
+.DS_Store

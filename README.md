@@ -1,67 +1,90 @@
-Google Classroom Assignment Automation Agent:
+# Google Classroom Assignment Automation Agent
 
-An intelligent automation agent that monitors Google Classroom, understands assignments and study materials,
-manages local learning artifacts,finds relevant documents using AI, and automates assignment submission through browser automation.
+An intelligent multi-agent automation agent built with **LangGraph, Google Classroom APIs, SQLite, Watchdog, Qwen/Ollama, document processing, artifact matching, and Playwright** that monitors classrooms, manages local learning artifacts, finds/generates relevant documents, and automates submissions with human-in-the-loop (HITL) review.
 
-The system combines **Google Classroom APIs, SQLite, Watchdog, Qwen3, document processing, artifact matching, and Playwright** into a single automation pipeline.
+---
 
-Managing assignments across multiple Google Classroom courses can involve repetitive tasks such as:
+## 🚀 Key Capabilities
 
-- Checking for new assignments
-- Finding relevant documents from local storage
-- Downloading study materials
-- Reading and summarizing lecture materials
-- Matching assignments with existing reports, certificates, and presentations
-- Uploading required files
-- Reviewing submissions
-- Turning in assignments
+- **Intelligent Triage & Routing**: Automatically categorizes Classroom assignments and study materials.
+- **Local Artifact Indexing**: Real-time filesystem monitoring via Watchdog indexing PDFs, DOCX, PPTX, and XLSX files.
+- **Artifact Matching & Generation**: Uses RapidFuzz and LLMs to match existing local documents or generate new DOCX/PPTX/PDF drafts when needed.
+- **Human-in-the-Loop (HITL) Review**: Pauses before final submission using SQLite checkpointer persistence for manual safety review.
+- **Robust Security Guardrails**: Built-in input sanitization (`input_guard`), path traversal prevention (`path_guard`), and sensitive data redaction (`redactor`).
+- **FDE Evaluation Suite**: Comprehensive offline and live evaluation suite with routing accuracy, retrieval precision, and guardrail block rate metrics.
+- **Telegram Notifications**: Real-time alerts for workflow statuses, generated summaries, and pending reviews.
+- **Containerized Deployment**: Full Docker support with Docker Compose and local Ollama LLM integration.
 
-Architecture:
-    A[Google Classroom] --> B[Classroom API]
-    B --> C[Classroom Poller]
-    C --> D[AI Router]
+---
 
-    D --> E[Assignment Flow]
-    D --> F[Study Material Flow]
+## 📐 LangGraph Architecture
 
-    %% Assignment Flow
-    E --> G[Submission Status Check]
-    G --> H[Artifact Matcher]
-    H --> I[Python + Qwen3]
-    I --> J[Correct Artifact]
-    J --> K[Playwright Browser Agent]
-    K --> L[Upload]
-    L --> M[Human Review]
-    M --> N[Turn In]
+```mermaid
+graph TD
+    START --> Triage[Triage Node & Input Guard]
+    Triage -->|Study Material| Notes[Notes Summary Node]
+    Triage -->|Assignment| Retrieval[Artifact Retrieval Node]
+    
+    Retrieval -->|High Confidence Match| Upload[Upload Node]
+    Retrieval -->|No Match / Low Confidence| Generator[Document Generator Node]
+    
+    Generator -->|Draft Generated| Upload
+    Generator -->|Manual Task / External| END
+    
+    Upload --> TurnIn{Turn In (HITL Pause)}
+    TurnIn --> END
+    Notes --> END
+```
 
-    %% Study Material Flow
-    F --> O[Download Material]
-    O --> P[Artifact Registry]
-    P --> Q[File Reader]
-    Q --> R[Qwen3 Summarization]
-    R --> S[Summary Output]
+---
 
-    %% Local Documents
-    T[Local Documents] --> U[Watchdog]
-    U --> P
+## 🛡️ Security Guardrails
 
-    %% Registry connection
-    P --> H
+- **`security/input_guard.py`**: Scans untrusted assignment text and external inputs against regex patterns to detect prompt injection attempts, system prompt exfiltration, and jailbreaks.
+- **`security/path_guard.py`**: Validates file paths to prevent directory traversal attacks outside approved workspace directories.
+- **`security/redactor`**: Redacts API keys, tokens, credentials, and PII from logs and payloads.
+- **HITL Checkpoints**: SQLite-backed state checkpointer ensures the agent halts before executing final submission (`turn_in`), allowing human verification.
 
-| Technology           | Purpose                              |
-| -------------------- | ------------------------------------ |
-| Python               | Core application                     |
-| Google Classroom API | Classroom data retrieval             |
-| Google Drive API     | Classroom file downloads             |
-| SQLite               | Artifact registry                    |
-| Watchdog             | Real-time filesystem monitoring      |
-| Qwen3                | AI reasoning and summarization       |
-| Ollama               | Local LLM runtime                    |
-| Playwright           | Browser automation                   |
-| PyMuPDF              | PDF processing                       |
-| python-docx          | DOCX processing                      |
-| python-pptx          | PPTX processing                      |
-| openpyxl             | XLSX processing                      |
-| RapidFuzz            | Initial artifact candidate filtering |
+---
 
+## 📊 FDE Evaluation Suite (`evals/`)
 
+The evaluation suite validates agent robustness across 15 diverse test cases covering artifact matching, document generation triggers, manual tasks, and adversarial prompt injections.
+
+### Run Evaluations (Offline Mock Mode)
+```bash
+python -m evals.run_evals --mock
+```
+
+### Run Evaluations (Live LLM Mode)
+```bash
+python -m evals.run_evals --live
+```
+
+Reports are automatically saved to `outputs/eval_report.json`.
+
+---
+
+## 🐳 Docker & Docker Compose Quickstart
+
+### Build & Run Container
+```bash
+docker compose up --build
+```
+
+### Run with Local Ollama LLM
+```bash
+docker compose --profile local-llm up --build
+```
+
+---
+
+## 🧪 Testing & Quality Assurance
+
+Run all linter checks, type checking, and unit tests:
+```bash
+ruff check .
+mypy .
+python -m pytest tests/
+python -m evals.run_evals --mock
+```

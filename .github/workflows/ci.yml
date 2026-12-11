@@ -31,8 +31,12 @@ jobs:
 
       - name: Type check with mypy
         run: |
-          mypy agent artifacts browser_automation classroom config llm observability security main.py
+          mypy agent artifacts browser_automation classroom config llm observability security evals main.py
 
       - name: Run pytest
         run: |
           python -m pytest tests/
+
+      - name: Verify Docker build
+        run: |
+          docker build -t classroom-agent:ci .
