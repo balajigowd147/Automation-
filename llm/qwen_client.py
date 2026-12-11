@@ -19,7 +19,6 @@ import time
 
 from ollama import Client
 
-
 QWEN_MODEL = "qwen3:latest"
 
 OLLAMA_HOST = "http://localhost:11434"
@@ -117,7 +116,7 @@ def ask_qwen(
 
             return content
 
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001
 
             last_error = error
 
@@ -194,7 +193,7 @@ def ask_qwen_json(
 
             return content
 
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001
 
             last_error = error
 

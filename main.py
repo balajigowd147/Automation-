@@ -1,20 +1,11 @@
-from classroom.api import (
-    get_classroom_service,
-    get_courses,
-    get_assignments
-)
-
-from browser_automation.browser import (
-    open_classroom,
-    open_assignment
-)
-
 from browser_automation.actions import (
     open_add_or_create,
-    upload_file,
     review_before_turn_in,
-    turn_in_assignment
+    turn_in_assignment,
+    upload_file,
 )
+from browser_automation.browser import open_assignment, open_classroom
+from classroom.api import get_assignments, get_classroom_service, get_courses
 
 
 def main():

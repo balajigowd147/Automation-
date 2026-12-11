@@ -1,8 +1,8 @@
-from pathlib import Path
 import hashlib
 import sqlite3
 import threading
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+from pathlib import Path
 
 DB_PATH = (
     Path(__file__).resolve().parent.parent
@@ -12,7 +12,7 @@ DB_PATH = (
 
 def _utc_now():
 
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def _quick_hash(

@@ -1,11 +1,10 @@
 from classroom.api import (
-    get_classroom_service,
-    get_courses,
-    get_assignments,
     get_announcement_materials,
+    get_assignments,
+    get_classroom_service,
     get_course_materials,
+    get_courses,
 )
-
 
 STUDY_KEYWORDS = [
     "unit",

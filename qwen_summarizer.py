@@ -1,6 +1,5 @@
 import requests
 
-
 QWEN_MODEL = "qwen3:latest"
 OLLAMA_URL = "http://localhost:11434/api/chat"
 
@@ -8,9 +7,6 @@ CHUNK_SIZE = 5000
 
 
 def ask_qwen(prompt):
-    """
-    Send a prompt to Qwen through Ollama.
-    """
 
     response = requests.post(
         OLLAMA_URL,

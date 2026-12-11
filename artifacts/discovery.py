@@ -1,8 +1,10 @@
-from pathlib import Path
-from watchdog.observers import Observer
-from watchdog.events import FileSystemEventHandler
-from artifacts.registry import ArtifactRegistry
 import os
+from pathlib import Path
+
+from watchdog.events import FileSystemEventHandler
+from watchdog.observers import Observer
+
+from artifacts.registry import ArtifactRegistry
 
 DEFAULT_EXTENSIONS = {
     ".pdf",
@@ -360,25 +362,23 @@ class RegistryEventHandler(FileSystemEventHandler):
 
             return
 
-        if not old_relevant and new_relevant:
+        if not old_relevant and new_relevant and new_path.exists():
 
-            if new_path.exists():
+            artifact_type = guess_artifact_type(
+                new_path.name
+            )
 
-                artifact_type = guess_artifact_type(
-                    new_path.name
-                )
+            artifact_id = self.registry.register(
+                new_path,
+                artifact_type=artifact_type,
+                source="discovered",
+            )
 
-                artifact_id = self.registry.register(
-                    new_path,
-                    artifact_type=artifact_type,
-                    source="discovered",
-                )
-
-                print(
-                    f"[watcher] File became an artifact: "
-                    f"{new_path} "
-                    f"({artifact_id})"
-                )
+            print(
+                f"[watcher] File became an artifact: "
+                f"{new_path} "
+                f"({artifact_id})"
+            )
 
 def start_watcher(
     registry: ArtifactRegistry,

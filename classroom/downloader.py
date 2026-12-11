@@ -1,7 +1,7 @@
-from pathlib import Path
+import io
 import re
 import time
-import io
+from pathlib import Path
 
 from googleapiclient.http import MediaIoBaseDownload
 
@@ -73,7 +73,6 @@ def download_drive_file(
         f"    Destination:   {destination}"
     )
 
-    last_error = None
 
     for attempt in range(
         1,
@@ -111,7 +110,7 @@ def download_drive_file(
 
             if not destination.exists():
 
-                raise IOError(
+                raise OSError(
                     "Download completed but "
                     "destination file was not created."
                 )
@@ -126,9 +125,8 @@ def download_drive_file(
 
             return destination
 
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001
 
-            last_error = error
 
             print(
                 "[downloader] Download failed "

@@ -32,7 +32,7 @@ def read_pdf(path, max_chars=DEFAULT_MAX_CHARS):
         try:
             text = page.extract_text() or ""
 
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001
 
             print(
                 f"[file_reader] Could not read PDF page: "

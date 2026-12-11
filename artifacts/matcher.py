@@ -5,6 +5,7 @@ from rapidfuzz import fuzz
 from artifacts.registry import ArtifactRegistry
 from llm.qwen_client import ask_qwen_json
 
+
 def shortlist_candidates(
     requirement,
     registry: ArtifactRegistry,
@@ -269,7 +270,7 @@ def rerank_with_qwen(
             temperature=0.0,
         )
 
-    except Exception as error:
+    except Exception as error:  # noqa: BLE001
 
         print(
             "[matcher] Qwen request failed: "
@@ -355,6 +356,7 @@ def match_artifact(
     requirement,
     registry: ArtifactRegistry,
     top_k=6,
+    model=None,
 ):
 
     candidates = shortlist_candidates(
