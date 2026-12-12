@@ -109,6 +109,13 @@ class ArtifactRegistry:
                     title TEXT,
                     first_seen TEXT
                 );
+
+                CREATE TABLE IF NOT EXISTS seen_materials (
+                    file_id TEXT PRIMARY KEY,
+                    course_id TEXT,
+                    title TEXT,
+                    first_seen TEXT
+                );
                 """
             )
 
@@ -551,6 +558,56 @@ class ArtifactRegistry:
                 """,
                 (
                     coursework_id,
+                    course_id,
+                    title,
+                    _utc_now(),
+                ),
+            )
+
+            self.conn.commit()
+
+
+    def has_seen_material(
+        self,
+        file_id,
+    ):
+
+        with self._lock:
+
+            row = self.conn.execute(
+                """
+                SELECT file_id
+                FROM seen_materials
+                WHERE file_id = ?
+                """,
+                (file_id,),
+            ).fetchone()
+
+            return row is not None
+
+
+    def mark_material_seen(
+        self,
+        file_id,
+        course_id,
+        title,
+    ):
+
+        with self._lock:
+
+            self.conn.execute(
+                """
+                INSERT OR IGNORE INTO seen_materials (
+                    file_id,
+                    course_id,
+                    title,
+                    first_seen
+                )
+
+                VALUES (?, ?, ?, ?)
+                """,
+                (
+                    file_id,
                     course_id,
                     title,
                     _utc_now(),

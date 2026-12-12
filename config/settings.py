@@ -1,6 +1,6 @@
-
-
+import json
 from pathlib import Path
+from typing import Any
 
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -35,8 +35,20 @@ class Settings(BaseSettings):
         description="Ollama server host",
     )
 
+    @field_validator("ollama_host", mode="before")
+    @classmethod
+    def normalize_ollama_host(cls, v: Any) -> str:
+        if not isinstance(v, str) or not v.strip():
+            return "http://localhost:11434"
+        host = v.strip()
+        if not host.startswith(("http://", "https://")):
+            host = f"http://{host}"
+        if "0.0.0.0" in host:
+            host = host.replace("0.0.0.0", "localhost")
+        return host
+
     # Artifacts & Paths
-    artifact_roots: list[Path] = Field(
+    artifact_roots: list[Path] | str = Field(
         default_factory=lambda: [
             Path(__file__).resolve().parent.parent / "data" / "documents"
         ]
@@ -61,17 +73,25 @@ class Settings(BaseSettings):
 
     # Telegram
     telegram_bot_token: str = Field(default="")
+    telegram_chat_id: str = Field(default="")
 
     @field_validator("artifact_roots", mode="before")
     @classmethod
     def parse_artifact_roots(
-        cls, v: str | list[str | Path]
+        cls, v: Any
     ) -> list[Path]:
         if isinstance(v, str):
             if not v.strip():
                 return [
                     Path(__file__).resolve().parent.parent / "data" / "documents"
                 ]
+            if v.strip().startswith("["):
+                try:
+                    parsed = json.loads(v)
+                    if isinstance(parsed, list):
+                        return [Path(p) for p in parsed]
+                except Exception:  # noqa: BLE001, S110
+                    pass
             paths = [
                 Path(p.strip())
                 for p in v.split(",")
@@ -80,7 +100,7 @@ class Settings(BaseSettings):
             return paths
         if isinstance(v, list):
             return [Path(p) for p in v]
-        return v
+        return [Path(str(v))]
 
 
 settings = Settings()

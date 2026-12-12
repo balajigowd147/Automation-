@@ -2,8 +2,8 @@ import argparse
 import json
 import sys
 from pathlib import Path
-
 from typing import cast
+
 from agent.state import ClassroomState
 from security.input_guard import PromptInjectionError, sanitize_and_check_input
 

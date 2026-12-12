@@ -1,4 +1,5 @@
 import time
+from pathlib import Path
 from typing import Any
 
 import requests
@@ -11,15 +12,18 @@ from security.redactor import redact
 
 class CLIApprovalChannel(ApprovalChannel):
     def request_approval(self, state: ClassroomState) -> bool:
+        course = redact(str(state.get("course_name") or state.get("course_id") or "Unknown Course"))
         title = redact(state.get("title", "Untitled Assignment"))
-        file_path = redact(str(state.get("matched_artifact_path") or state.get("generated_file_path") or "None"))
+        raw_path = str(state.get("matched_artifact_path") or state.get("generated_file_path") or "")
+        file_name = redact(Path(raw_path).name if raw_path else "None")
         confidence = state.get("confidence", 0.0)
 
         print("\n========================================")
         print("           APPROVAL REQUEST             ")
         print("========================================")
-        print(f"Assignment: {title}")
-        print(f"File to Submit: {file_path}")
+        print(f"Course: {course}")
+        print(f"Assignment Title: {title}")
+        print(f"File Name: {file_name}")
         print(f"Confidence: {confidence:.2f}")
         print("========================================")
 
@@ -37,7 +41,7 @@ class CLIApprovalChannel(ApprovalChannel):
 class TelegramApprovalChannel(ApprovalChannel):
     def __init__(self, token: str | None = None, chat_id: str | None = None):
         self.token = token or settings.telegram_bot_token
-        self.chat_id = chat_id or ""
+        self.chat_id = chat_id or settings.telegram_chat_id
         self.fallback = CLIApprovalChannel()
 
     def request_approval(self, state: ClassroomState) -> bool:
@@ -45,9 +49,19 @@ class TelegramApprovalChannel(ApprovalChannel):
             print("[telegram] Telegram bot token or chat ID not set. Falling back to CLI approval channel.")
             return self.fallback.request_approval(state)
 
+        course = redact(str(state.get("course_name") or state.get("course_id") or "Unknown Course"))
         title = redact(state.get("title", "Untitled"))
-        file_path = redact(str(state.get("matched_artifact_path") or state.get("generated_file_path") or ""))
-        message = redact(f"Approval required for assignment:\nTitle: {title}\nFile: {file_path}")
+        raw_path = str(state.get("matched_artifact_path") or state.get("generated_file_path") or "")
+        file_name = redact(Path(raw_path).name if raw_path else "None")
+        confidence = state.get("confidence", 0.0)
+
+        message = redact(
+            f"Approval required for assignment:\n"
+            f"Course: {course}\n"
+            f"Assignment Title: {title}\n"
+            f"File Name: {file_name}\n"
+            f"Confidence: {confidence:.2f}"
+        )
 
         url = f"https://api.telegram.org/bot{self.token}/sendMessage"
         keyboard = {

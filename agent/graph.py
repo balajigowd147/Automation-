@@ -13,11 +13,15 @@ from agent.state import ClassroomState
 from config.settings import settings
 
 
+def route_start(state: ClassroomState) -> str:
+    if state.get("item_type") == "study_material":
+        return "notes"
+    return "triage"
+
+
 def should_continue_after_triage(state: ClassroomState) -> str:
     if state.get("injection_detected") or state.get("status") in ("already_submitted", "injection_detected"):
         return "end"
-    if state.get("item_type") == "study_material":
-        return "notes"
     return "retrieval"
 
 
@@ -31,7 +35,7 @@ def should_continue_after_retrieval(state: ClassroomState) -> str:
 
 def should_continue_after_generator(state: ClassroomState) -> str:
     status = state.get("status")
-    if status == "manual_required":
+    if status in ("manual_required", "error"):
         return "end"
     gen_path = state.get("generated_file_path")
     if gen_path:
@@ -56,8 +60,15 @@ def build_graph():
     workflow.add_node("upload", upload_node)
     workflow.add_node("turn_in", turn_in_node)
 
-    # Entry point
-    workflow.add_edge(START, "triage")
+    # Conditional entry point from START
+    workflow.add_conditional_edges(
+        START,
+        route_start,
+        {
+            "notes": "notes",
+            "triage": "triage",
+        },
+    )
 
     # Conditional edges from triage
     workflow.add_conditional_edges(

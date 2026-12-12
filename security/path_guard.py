@@ -35,7 +35,10 @@ def validate_safe_path(file_path: str | Path) -> Path:
         raise PathSecurityError(f"Access to sensitive file is blocked: {path.name}")
 
     # Check allowed roots (artifact_roots or outputs_dir)
-    allowed_roots = list(settings.artifact_roots) + [
+    roots = settings.artifact_roots
+    if isinstance(roots, str):
+        roots = [Path(p.strip()) for p in roots.split(",") if p.strip()]
+    allowed_roots = list(roots) + [
         settings.outputs_dir,
         settings.project_root / "data",
     ]

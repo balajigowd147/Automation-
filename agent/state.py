@@ -8,6 +8,7 @@ class ClassroomState(TypedDict, total=False):
     item_id: str
     title: str
     description: str
+    file_name: str
     alternate_link: str
     injection_detected: bool
     analysis: dict[str, Any] | None

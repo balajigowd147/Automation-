@@ -4,11 +4,21 @@ from agent.graph import build_graph
 from agent.state import ClassroomState
 
 
+class MockAnalysis:
+    def model_dump(self):
+        return {
+            "assignment_title": "Write Report",
+            "requirements": [{"name": "Report", "format": "docx", "artifact_type": "report"}],
+            "submission_type": "single_file",
+        }
+
+
 @patch("agent.nodes.triage.get_submission_status", return_value="ASSIGNED")
+@patch("agent.nodes.triage.analyze_with_llm", return_value=MockAnalysis())
 @patch("agent.nodes.retrieval.match_artifact", return_value=None)
 @patch("agent.nodes.generator.ask_llm", return_value="Sample generated draft text.")
 @patch("agent.nodes.submission.open_classroom")
-def test_graph_generation_flow(mock_open_classroom, mock_ask_llm, mock_match, mock_sub_status):
+def test_graph_generation_flow(mock_open_classroom, mock_ask_llm, mock_match, mock_analyze, mock_sub_status):
     graph = build_graph()
     thread_id = "test_asn_1"
     config = {"configurable": {"thread_id": thread_id}}
@@ -34,7 +44,8 @@ def test_graph_generation_flow(mock_open_classroom, mock_ask_llm, mock_match, mo
 
 
 @patch("agent.nodes.triage.get_submission_status", return_value="ASSIGNED")
-def test_prompt_injection_halting(mock_sub_status):
+@patch("agent.nodes.triage.analyze_with_llm", return_value=MockAnalysis())
+def test_prompt_injection_halting(mock_analyze, mock_sub_status):
     graph = build_graph()
     thread_id = "test_asn_injection"
     config = {"configurable": {"thread_id": thread_id}}
@@ -70,6 +81,7 @@ def test_study_material_flow(mock_ask_qwen):
         "item_id": "m1",
         "title": "Lecture 1 Notes",
         "description": "Intro to AI and machine learning fundamentals.",
+        "file_name": "lecture_1.docx",
         "alternate_link": "https://classroom.google.com/test",
     }
 

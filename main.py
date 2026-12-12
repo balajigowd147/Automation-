@@ -87,8 +87,9 @@ def main():
 
     finally:
         print("[main] Stopping file system observer...")
-        observer.stop()
-        observer.join()
+        if observer and observer.is_alive():
+            observer.stop()
+            observer.join()
         print("[main] Automation shutdown complete.")
 
 

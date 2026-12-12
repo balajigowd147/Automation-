@@ -1,4 +1,3 @@
-
 from agent.state import ClassroomState
 from config.settings import settings
 from llm.client import ask_llm
@@ -17,32 +16,45 @@ def generator_node(state: ClassroomState) -> ClassroomState:
     title = state.get("title", "assignment_draft")
     description = state.get("description", "")
 
-    # Check if format/type requires manual work (e.g. jupyter notebook ipynb, leetcode, coding repo, etc.)
-    manual_indicators = ["ipynb", "leetcode", "github", "repo", "online", "quiz", "exam", "website"]
+    # Check if format/type requires manual work (only external platforms like LeetCode, HackerRank, Kaggle, or .ipynb / code-execution tasks)
+    manual_indicators = ["ipynb", "leetcode", "hackerrank", "kaggle", "colab", "github", "repo"]
+    desc_words = set((title + " " + description).lower().split())
+    for req in requirements:
+        req_name = req.get("name", "") if isinstance(req, dict) else str(req)
+        req_fmt = req.get("format", "") if isinstance(req, dict) else ""
+        req_type = req.get("artifact_type", "") if isinstance(req, dict) else ""
+        req_text = f"{req_name} {req_fmt} {req_type}".lower()
+        req_words = set(req_text.split())
+        if any(ind in req_words for ind in manual_indicators) or any(ind in desc_words for ind in manual_indicators):
+            print(f"[generator] Assignment requires manual work or external platform: {req_text}")
+            state["status"] = "manual_required"
+            return state
+
+    # Determine requested format (treat report, essay, document, summary, docx, pdf -> docx/pdf, and presentation, slides, ppt, pptx -> pptx)
+    target_format = "docx"
     desc_lower = (title + " " + description).lower()
     for req in requirements:
         req_name = req.get("name", "") if isinstance(req, dict) else str(req)
         req_fmt = req.get("format", "") if isinstance(req, dict) else ""
         req_type = req.get("artifact_type", "") if isinstance(req, dict) else ""
         req_text = f"{req_name} {req_fmt} {req_type}".lower()
-        if any(ind in req_text or ind in desc_lower for ind in manual_indicators):
-            print(f"[generator] Assignment requires manual work or external site: {req_text}")
-            state["status"] = "manual_required"
-            return state
-
-    # Determine requested format
-    target_format = "docx"
-    for req in requirements:
-        fmt = (req.get("format", "") if isinstance(req, dict) else "").lower()
-        if "pptx" in fmt or "presentation" in fmt:
+        if "pptx" in req_text or "presentation" in req_text or "slides" in req_text or "ppt" in req_text:
             target_format = "pptx"
             break
-        elif "pdf" in fmt:
+        elif "pdf" in req_text:
             target_format = "pdf"
             break
-        elif "docx" in fmt or "document" in fmt or "report" in fmt:
+        elif "docx" in req_text or "document" in req_text or "report" in req_text or "summary" in req_text or "essay" in req_text:
             target_format = "docx"
             break
+
+    if target_format == "docx":
+        if any(term in desc_lower for term in ["presentation", "slides", "ppt", "pptx"]):
+            target_format = "pptx"
+        elif any(term in desc_lower for term in ["pdf"]):
+            target_format = "pdf"
+        elif any(term in desc_lower for term in ["report", "essay", "document", "summary", "docx"]):
+            target_format = "docx"
 
     outputs_dir = settings.outputs_dir
     outputs_dir.mkdir(parents=True, exist_ok=True)
@@ -61,7 +73,9 @@ Provide clean, well-structured content suitable for a professional submission do
         content = ask_llm(prompt, system="You are an expert academic writer and assignment author.")
     except Exception as e:  # noqa: BLE001
         print(f"[generator] LLM generation failed: {e}")
-        content = f"Draft for {title}\n\n{description}"
+        state["status"] = "error"
+        state["error"] = str(e)
+        return state
 
     if target_format == "docx":
         from docx import Document
