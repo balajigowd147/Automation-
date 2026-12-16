@@ -2,13 +2,13 @@ from pathlib import Path
 
 from googleapiclient.http import MediaFileUpload
 
-from agent.state import ClassroomState
 from artifacts.file_reader import read_file
 from artifacts.registry import ArtifactRegistry
-from classroom.api import get_drive_service
-from classroom.downloader import download_drive_file
 from config.settings import settings
-from qwen_summarizer import summarize_document
+from plugins.classroom.agent.state import ClassroomState
+from plugins.classroom.api import get_drive_service
+from plugins.classroom.downloader import download_drive_file
+from plugins.classroom.qwen_summarizer import summarize_document
 
 
 def notes_node(state: ClassroomState) -> ClassroomState:

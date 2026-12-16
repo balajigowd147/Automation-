@@ -38,6 +38,23 @@ graph TD
 
 ---
 
+## 📁 Project Structure
+
+```text
+core/                 # Reusable plugin engine (AutomationPlugin, load_plugins)
+plugins/classroom/    # Google Classroom plugin (API, poller, LangGraph agent, summarizer)
+config/               # Pydantic settings & environment configuration
+llm/                  # Provider-agnostic LLM client (Ollama / OpenAI-compatible + fallback)
+artifacts/            # Local artifact discovery, SQLite registry & RapidFuzz/LLM matcher
+browser_automation/   # Playwright classroom browser automation
+notifications/        # ApprovalChannel & Telegram/CLI HITL notifications
+security/             # Input guard, path guard & log redactor
+observability/        # Structured logging & preflight health checks
+main.py               # Generic plugin runner & daemon loop
+```
+
+---
+
 ## 🛡️ Security Guardrails
 
 - **`security/input_guard.py`**: Scans untrusted assignment text and external inputs against regex patterns to detect prompt injection attempts, system prompt exfiltration, and jailbreaks.

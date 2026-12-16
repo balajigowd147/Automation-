@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 from typing import cast
 
-from agent.state import ClassroomState
+from plugins.classroom.agent.state import ClassroomState
 from security.input_guard import PromptInjectionError, sanitize_and_check_input
 
 
@@ -73,9 +73,9 @@ def run_evaluation(mock: bool = True) -> dict:
                     actual_route = "unknown"
             else:
                 # Live mode simulation using agent nodes or router
-                from agent.nodes.generator import generator_node
-                from agent.nodes.retrieval import retrieval_node
-                from agent.nodes.triage import triage_node
+                from plugins.classroom.agent.nodes.generator import generator_node
+                from plugins.classroom.agent.nodes.retrieval import retrieval_node
+                from plugins.classroom.agent.nodes.triage import triage_node
 
                 state = cast(ClassroomState, {
                     "item_type": "assignment",

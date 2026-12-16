@@ -1,7 +1,7 @@
 from datetime import UTC, datetime, timedelta
 
-import classroom.poller as poller_module
-from classroom.poller import ClassroomPoller
+import plugins.classroom.poller as poller_module
+from plugins.classroom.poller import ClassroomPoller
 
 
 def _iso_days_ago(days: int) -> str:

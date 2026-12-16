@@ -1,6 +1,6 @@
-from agent.state import ClassroomState
 from config.settings import settings
 from llm.client import ask_llm
+from plugins.classroom.agent.state import ClassroomState
 
 
 def generator_node(state: ClassroomState) -> ClassroomState:

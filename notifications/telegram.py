@@ -4,14 +4,13 @@ from typing import Any
 
 import requests
 
-from agent.state import ClassroomState
 from config.settings import settings
 from notifications.base import ApprovalChannel
 from security.redactor import redact
 
 
 class CLIApprovalChannel(ApprovalChannel):
-    def request_approval(self, state: ClassroomState) -> bool:
+    def request_approval(self, state: dict[str, Any]) -> bool:
         course = redact(str(state.get("course_name") or state.get("course_id") or "Unknown Course"))
         title = redact(state.get("title", "Untitled Assignment"))
         raw_path = str(state.get("matched_artifact_path") or state.get("generated_file_path") or "")
@@ -44,7 +43,7 @@ class TelegramApprovalChannel(ApprovalChannel):
         self.chat_id = chat_id or settings.telegram_chat_id
         self.fallback = CLIApprovalChannel()
 
-    def request_approval(self, state: ClassroomState) -> bool:
+    def request_approval(self, state: dict[str, Any]) -> bool:
         if not self.token or not self.chat_id:
             print("[telegram] Telegram bot token or chat ID not set. Falling back to CLI approval channel.")
             return self.fallback.request_approval(state)

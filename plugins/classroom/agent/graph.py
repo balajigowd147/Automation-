@@ -4,13 +4,13 @@ import sqlite3
 from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.graph import END, START, StateGraph
 
-from agent.nodes.generator import generator_node
-from agent.nodes.notes import notes_node
-from agent.nodes.retrieval import retrieval_node
-from agent.nodes.submission import turn_in_node, upload_node
-from agent.nodes.triage import triage_node
-from agent.state import ClassroomState
 from config.settings import settings
+from plugins.classroom.agent.nodes.generator import generator_node
+from plugins.classroom.agent.nodes.notes import notes_node
+from plugins.classroom.agent.nodes.retrieval import retrieval_node
+from plugins.classroom.agent.nodes.submission import turn_in_node, upload_node
+from plugins.classroom.agent.nodes.triage import triage_node
+from plugins.classroom.agent.state import ClassroomState
 
 
 def route_start(state: ClassroomState) -> str:

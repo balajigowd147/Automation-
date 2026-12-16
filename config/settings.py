@@ -34,6 +34,10 @@ class Settings(BaseSettings):
         default=None,
         description="Optional base URL for OpenAI-compatible LLM endpoints",
     )
+    llm_fallback_ollama: bool = Field(
+        default=True,
+        description="Fall back to local Ollama if external LLM provider fails",
+    )
     ollama_host: str = Field(
         default="http://localhost:11434",
         description="Ollama server host",
@@ -96,6 +100,10 @@ class Settings(BaseSettings):
     run_once: bool = Field(
         default=True,
         description="Run a single poll cycle and exit if True; otherwise loop as daemon",
+    )
+    enabled_plugins: str = Field(
+        default="classroom",
+        description="Comma-separated list of enabled automation plugins",
     )
 
     # LangSmith Tracing

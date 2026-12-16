@@ -1,6 +1,6 @@
-from agent.state import ClassroomState
 from browser_automation.actions import turn_in_assignment, upload_file
 from browser_automation.browser import open_assignment, open_classroom
+from plugins.classroom.agent.state import ClassroomState
 from security.path_guard import validate_safe_path
 
 

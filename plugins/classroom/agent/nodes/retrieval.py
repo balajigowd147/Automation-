@@ -1,7 +1,7 @@
-from agent.state import ClassroomState
 from artifacts.matcher import match_artifact
 from artifacts.registry import ArtifactRegistry
 from config.settings import settings
+from plugins.classroom.agent.state import ClassroomState
 
 
 def retrieval_node(state: ClassroomState) -> ClassroomState:

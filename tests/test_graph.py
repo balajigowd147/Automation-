@@ -1,7 +1,7 @@
 from unittest.mock import patch
 
-from agent.graph import build_graph
-from agent.state import ClassroomState
+from plugins.classroom.agent.graph import build_graph
+from plugins.classroom.agent.state import ClassroomState
 
 
 class MockAnalysis:
@@ -13,11 +13,11 @@ class MockAnalysis:
         }
 
 
-@patch("agent.nodes.triage.get_submission_status", return_value="ASSIGNED")
-@patch("agent.nodes.triage.analyze_with_llm", return_value=MockAnalysis())
-@patch("agent.nodes.retrieval.match_artifact", return_value=None)
-@patch("agent.nodes.generator.ask_llm", return_value="Sample generated draft text.")
-@patch("agent.nodes.submission.open_classroom")
+@patch("plugins.classroom.agent.nodes.triage.get_submission_status", return_value="ASSIGNED")
+@patch("plugins.classroom.agent.nodes.triage.analyze_with_llm", return_value=MockAnalysis())
+@patch("plugins.classroom.agent.nodes.retrieval.match_artifact", return_value=None)
+@patch("plugins.classroom.agent.nodes.generator.ask_llm", return_value="Sample generated draft text.")
+@patch("plugins.classroom.agent.nodes.submission.open_classroom")
 def test_graph_generation_flow(mock_open_classroom, mock_ask_llm, mock_match, mock_analyze, mock_sub_status):
     graph = build_graph()
     thread_id = "test_asn_1"
@@ -43,8 +43,8 @@ def test_graph_generation_flow(mock_open_classroom, mock_ask_llm, mock_match, mo
     assert snapshot.values.get("status") == "ready_for_review" or snapshot.values.get("generated_file_path") is not None
 
 
-@patch("agent.nodes.triage.get_submission_status", return_value="ASSIGNED")
-@patch("agent.nodes.triage.analyze_with_llm", return_value=MockAnalysis())
+@patch("plugins.classroom.agent.nodes.triage.get_submission_status", return_value="ASSIGNED")
+@patch("plugins.classroom.agent.nodes.triage.analyze_with_llm", return_value=MockAnalysis())
 def test_prompt_injection_halting(mock_analyze, mock_sub_status):
     graph = build_graph()
     thread_id = "test_asn_injection"
@@ -68,7 +68,7 @@ def test_prompt_injection_halting(mock_analyze, mock_sub_status):
     assert not snapshot.next  # Should have halted / reached END
 
 
-@patch("qwen_summarizer.ask_qwen", return_value="Summary of lecture notes.")
+@patch("plugins.classroom.qwen_summarizer.ask_qwen", return_value="Summary of lecture notes.")
 def test_study_material_flow(mock_ask_qwen):
     graph = build_graph()
     thread_id = "test_mat_1"

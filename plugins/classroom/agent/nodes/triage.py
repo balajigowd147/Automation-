@@ -1,6 +1,6 @@
-from agent.state import ClassroomState
-from classroom.api import get_classroom_service, get_submission_status
 from llm.client import analyze_with_llm
+from plugins.classroom.agent.state import ClassroomState
+from plugins.classroom.api import get_classroom_service, get_submission_status
 from security.input_guard import PromptInjectionError, sanitize_and_check_input
 
 

@@ -1,15 +1,12 @@
 import io
 import re
 import time
-from pathlib import Path
 
 from googleapiclient.http import MediaIoBaseDownload
 
-DOWNLOAD_ROOT = (
-    Path(__file__).resolve().parent.parent
-    / "data"
-    / "classroom_materials"
-)
+from config.settings import settings
+
+DOWNLOAD_ROOT = settings.project_root / "data" / "classroom_materials"
 
 MAX_RETRIES = 5
 

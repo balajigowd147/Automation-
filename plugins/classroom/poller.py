@@ -1,14 +1,14 @@
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from classroom.api import (
+from config.settings import settings
+from plugins.classroom.api import (
     get_announcement_materials,
     get_assignments,
     get_classroom_service,
     get_course_materials,
     get_courses,
 )
-from config.settings import settings
 
 STUDY_KEYWORDS = [
     "unit",

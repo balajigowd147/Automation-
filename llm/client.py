@@ -95,7 +95,7 @@ def ask_llm(prompt: str, *, system: str | None = None, temperature: float = 0.2)
             if attempt < MAX_RETRIES:
                 time.sleep(RETRY_DELAY * attempt)
 
-    if provider != "ollama":
+    if provider != "ollama" and settings.llm_fallback_ollama:
         print("[llm] Falling back to Ollama provider...")
         try:
             return _call_ollama(messages, temperature=temperature)
@@ -133,6 +133,14 @@ def ask_llm_json(prompt: str, *, schema=None, system: str | None = None, tempera
             print(f"[llm] JSON request failed (attempt {attempt}/{MAX_RETRIES}): {error}")
             if attempt < MAX_RETRIES:
                 time.sleep(RETRY_DELAY * attempt)
+
+    if provider != "ollama" and settings.llm_fallback_ollama:
+        print("[llm] Falling back to Ollama provider for JSON request...")
+        try:
+            fmt = schema if schema is not None else "json"
+            return _call_ollama(messages, response_format=fmt, temperature=temperature)
+        except Exception as fallback_error:
+            raise RuntimeError("LLM JSON request failed across primary and Ollama fallback.") from fallback_error
 
     raise RuntimeError(f"LLM JSON request failed after {MAX_RETRIES} attempts.") from last_error
 
