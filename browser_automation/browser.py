@@ -6,13 +6,13 @@ PROFILE_DIR = Path.cwd() / "playwright_profile"
 
 
 def open_classroom():
-
+    from config.settings import settings
 
     playwright = sync_playwright().start()
 
     context = playwright.chromium.launch_persistent_context(
         user_data_dir=str(PROFILE_DIR),
-        headless=False
+        headless=settings.headless,
     )
 
     page = (

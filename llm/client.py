@@ -38,8 +38,18 @@ def _call_ollama(messages: list, response_format=None, temperature: float = 0.2)
     return response["message"]["content"]
 
 
-def _call_openai_compatible(messages: list, response_format=None, temperature: float = 0.2) -> str:
-    url = "https://api.openai.com/v1/chat/completions"
+def _call_openai_compatible(
+    messages: list,
+    response_format=None,
+    temperature: float = 0.2,
+    base_url: str | None = None,
+) -> str:
+    resolved_base = (base_url or settings.llm_base_url or "https://api.openai.com/v1").rstrip("/")
+    url = (
+        resolved_base
+        if resolved_base.endswith("/chat/completions")
+        else f"{resolved_base}/chat/completions"
+    )
     headers = {
         "Authorization": f"Bearer {settings.llm_api_key}",
         "Content-Type": "application/json",
@@ -72,7 +82,11 @@ def ask_llm(prompt: str, *, system: str | None = None, temperature: float = 0.2)
             if provider == "ollama":
                 return _call_ollama(messages, temperature=temperature)
             elif provider in ("openai", "gemini", "nim"):
-                return _call_openai_compatible(messages, temperature=temperature)
+                return _call_openai_compatible(
+                    messages,
+                    temperature=temperature,
+                    base_url=settings.llm_base_url,
+                )
             else:
                 return _call_ollama(messages, temperature=temperature)
         except Exception as error:  # noqa: BLE001
@@ -106,7 +120,12 @@ def ask_llm_json(prompt: str, *, schema=None, system: str | None = None, tempera
                 fmt = schema if schema is not None else "json"
                 return _call_ollama(messages, response_format=fmt, temperature=temperature)
             elif provider in ("openai", "gemini", "nim"):
-                return _call_openai_compatible(messages, response_format=schema, temperature=temperature)
+                return _call_openai_compatible(
+                    messages,
+                    response_format=schema,
+                    temperature=temperature,
+                    base_url=settings.llm_base_url,
+                )
             else:
                 return _call_ollama(messages, response_format=schema if schema is not None else "json", temperature=temperature)
         except Exception as error:  # noqa: BLE001

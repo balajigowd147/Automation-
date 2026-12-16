@@ -3,7 +3,7 @@ import json
 from rapidfuzz import fuzz
 
 from artifacts.registry import ArtifactRegistry
-from llm.qwen_client import ask_qwen_json
+from llm.client import ask_llm_json
 
 
 def shortlist_candidates(
@@ -265,7 +265,7 @@ def rerank_with_qwen(
 
     try:
 
-        response_text = ask_qwen_json(
+        response_text = ask_llm_json(
             prompt,
             temperature=0.0,
         )

@@ -1,3 +1,6 @@
+from datetime import UTC, datetime, timedelta
+from typing import Any
+
 from classroom.api import (
     get_announcement_materials,
     get_assignments,
@@ -5,6 +8,7 @@ from classroom.api import (
     get_course_materials,
     get_courses,
 )
+from config.settings import settings
 
 STUDY_KEYWORDS = [
     "unit",
@@ -50,6 +54,8 @@ class ClassroomPoller:
             )
 
             for assignment in coursework:
+                if not self._is_within_lookback(assignment):
+                    continue
 
                 assignment["_course_id"] = course_id
                 assignment["_course_name"] = course_name
@@ -81,6 +87,8 @@ class ClassroomPoller:
             )
 
             for material in course_materials:
+                if not self._is_within_lookback(material):
+                    continue
 
                 material_title = material.get(
                     "title",
@@ -140,6 +148,8 @@ class ClassroomPoller:
             )
 
             for material in announcement_materials:
+                if not self._is_within_lookback(material):
+                    continue
 
                 file_name = material.get(
                     "file_name",
@@ -159,6 +169,25 @@ class ClassroomPoller:
                 )
 
         return materials
+
+    @staticmethod
+    def _is_within_lookback(item: dict[str, Any]) -> bool:
+        timestamp_str = item.get("updateTime") or item.get("creationTime")
+        if not timestamp_str or not isinstance(timestamp_str, str):
+            return True
+
+        try:
+            normalized = timestamp_str.strip()
+            if normalized.endswith("Z"):
+                normalized = normalized[:-1] + "+00:00"
+            parsed = datetime.fromisoformat(normalized)
+            if parsed.tzinfo is None:
+                parsed = parsed.replace(tzinfo=UTC)
+        except ValueError:
+            return True
+
+        cutoff = datetime.now(UTC) - timedelta(days=settings.lookback_days)
+        return parsed >= cutoff
 
     @staticmethod
     def is_study_material(file_name):

@@ -30,10 +30,24 @@ class Settings(BaseSettings):
         default="",
         description="API key for external LLM provider",
     )
+    llm_base_url: str | None = Field(
+        default=None,
+        description="Optional base URL for OpenAI-compatible LLM endpoints",
+    )
     ollama_host: str = Field(
         default="http://localhost:11434",
         description="Ollama server host",
     )
+
+    @field_validator("llm_base_url", mode="before")
+    @classmethod
+    def normalize_llm_base_url(cls, v: Any) -> str | None:
+        if v is None:
+            return None
+        if isinstance(v, str):
+            stripped = v.strip()
+            return stripped if stripped else None
+        return str(v)
 
     @field_validator("ollama_host", mode="before")
     @classmethod
@@ -64,6 +78,24 @@ class Settings(BaseSettings):
     confidence_threshold: float = Field(
         default=0.75,
         description="Confidence threshold for artifact matching",
+    )
+
+    # Poller & Runtime
+    lookback_days: int = Field(
+        default=7,
+        description="Number of days to look back when polling Classroom items",
+    )
+    headless: bool = Field(
+        default=False,
+        description="Run browser automation in headless mode",
+    )
+    poll_interval_seconds: int = Field(
+        default=1800,
+        description="Interval in seconds between poll cycles in daemon mode",
+    )
+    run_once: bool = Field(
+        default=True,
+        description="Run a single poll cycle and exit if True; otherwise loop as daemon",
     )
 
     # LangSmith Tracing
