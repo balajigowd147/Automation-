@@ -8,7 +8,7 @@ from config.settings import settings
 from plugins.classroom.agent.state import ClassroomState
 from plugins.classroom.api import get_drive_service
 from plugins.classroom.downloader import download_drive_file
-from plugins.classroom.qwen_summarizer import summarize_document
+from plugins.classroom.qwen_summarizer import clean_markdown_output, summarize_document
 
 
 def notes_node(state: ClassroomState) -> ClassroomState:
@@ -89,7 +89,9 @@ def notes_node(state: ClassroomState) -> ClassroomState:
     text_content = description
     if downloaded_path and Path(downloaded_path).exists():
         try:
-            text_content = read_file(downloaded_path, max_chars=10000)
+            extracted_text = read_file(downloaded_path, max_chars=None)
+            if extracted_text and extracted_text.strip():
+                text_content = extracted_text
         except Exception as e:  # noqa: BLE001
             print(f"[notes] Failed to extract text from downloaded file: {e}")
 
@@ -97,7 +99,8 @@ def notes_node(state: ClassroomState) -> ClassroomState:
     summary = summarize_document(text_content)
 
     # Save Markdown notes to outputs/notes/
-    markdown_content = f"# Study Notes: {title}\n\n## Overview\n{alternate_link}\n\n## Summary\n{summary}\n"
+    raw_markdown = f"# Study Notes: {title}\n\n## Overview\n{alternate_link}\n\n## Summary\n{summary}"
+    markdown_content = clean_markdown_output(raw_markdown) + "\n"
     notes_path.write_text(markdown_content, encoding="utf-8")
     state["summary_path"] = str(notes_path)
     print(f"[notes] Saved Markdown notes to {notes_path}")

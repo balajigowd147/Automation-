@@ -1,8 +1,27 @@
+import re
+
 from llm.client import ask_llm
 
 CHUNK_SIZE = 5000
+DIRECT_SUMMARY_LIMIT = 80_000
 
 ask_qwen = ask_llm
+
+_BLANK_NUMBERED_LINE_RE = re.compile(r"^\s*\d+[.)]\s*$")
+
+
+def clean_markdown_output(text: str) -> str:
+    """Remove blank numbered lines and collapse excessive blank lines in Markdown."""
+    if not text:
+        return ""
+
+    cleaned_lines = [
+        line for line in text.splitlines()
+        if not _BLANK_NUMBERED_LINE_RE.match(line)
+    ]
+    cleaned = "\n".join(cleaned_lines)
+    cleaned = re.sub(r"\n{3,}", "\n\n", cleaned)
+    return cleaned.strip()
 
 
 def summarize_text(text: str) -> str:
@@ -13,20 +32,20 @@ def summarize_text(text: str) -> str:
     prompt = f"""
 You are a helpful study assistant.
 
-Summarize the following study material clearly.
+Summarize the following study material clearly in clean Markdown.
 
-Give:
-1. Main topic
-2. Important concepts
-3. Key points
-4. A short overall summary
+Include these sections using `###` headings and bullet points (do not output empty numbered or bullet lines):
+### Main Topic
+### Important Concepts
+### Key Points
+### Short Overall Summary
 
 Study material:
 
 {text}
 """
 
-    return ask_qwen(prompt)
+    return clean_markdown_output(ask_qwen(prompt))
 
 
 def split_text(text: str, chunk_size: int = CHUNK_SIZE) -> list[str]:
@@ -71,15 +90,41 @@ def split_text(text: str, chunk_size: int = CHUNK_SIZE) -> list[str]:
 
 def summarize_document(text: str) -> str:
     """
-    Summarize a large document using hierarchical summarization.
-
-    Large documents are first split into chunks.
-    Each chunk is summarized independently.
-    The chunk summaries are then combined in small groups.
-    Finally, Qwen creates one coherent overall summary.
+    Summarize a document using direct summarization (if <= DIRECT_SUMMARY_LIMIT)
+    or hierarchical chunking (if > DIRECT_SUMMARY_LIMIT).
     """
     if not text or not text.strip():
         return ""
+
+    if len(text) <= DIRECT_SUMMARY_LIMIT:
+        print(f"\nDocument length: {len(text)} characters (<= {DIRECT_SUMMARY_LIMIT}) -> direct Qwen summary")
+        prompt = f"""
+You are a helpful study assistant.
+
+Summarize the following document clearly in clean Markdown.
+
+Include these sections using `###` headings and bullet points:
+
+### Main Topic
+### Important Concepts
+### Key Definitions and Explanations
+### Important Examples or Applications
+### Key Points to Remember
+### Short Overall Summary
+
+Requirements:
+
+- Keep the information accurate.
+- Preserve the terminology from the material.
+- Do not invent information.
+- Remove unnecessary repetition.
+- Do not output empty numbered or bullet lines.
+
+Study material:
+
+{text}
+"""
+        return clean_markdown_output(ask_qwen(prompt))
 
     chunks = split_text(text)
 
@@ -185,16 +230,16 @@ Section summaries:
 You are a helpful study assistant.
 
 Create one coherent final study summary from
-the section summaries below.
+the section summaries below in clean Markdown.
 
-Give:
+Include these sections using `###` headings and bullet points:
 
-1. Main topic
-2. Important concepts
-3. Key definitions and explanations
-4. Important examples or applications
-5. Key points to remember
-6. Short overall summary
+### Main Topic
+### Important Concepts
+### Key Definitions and Explanations
+### Important Examples or Applications
+### Key Points to Remember
+### Short Overall Summary
 
 Requirements:
 
@@ -204,6 +249,7 @@ Requirements:
 - Do not mention chunking, groups, or this
   summarization process.
 - Remove unnecessary repetition.
+- Do not output empty numbered or bullet lines.
 
 Section summaries:
 
@@ -212,4 +258,4 @@ Section summaries:
 
     print("\nCreating final overall summary...")
 
-    return ask_qwen(final_prompt)
+    return clean_markdown_output(ask_qwen(final_prompt))
